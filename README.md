@@ -190,7 +190,7 @@ FRONTEND_URL=http://localhost:5173
 
 ADMIN_NAME=Support Admin
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=replace_with_a_strong_password
+ADMIN_PASSWORD=Gagan@12345
 ```
 
 Environment variable descriptions:
