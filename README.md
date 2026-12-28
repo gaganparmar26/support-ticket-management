@@ -139,6 +139,93 @@ support-ticket-management/
 | `backend/src/utils` | Authentication and validation helpers |
 | `backend/scripts` | API smoke test script |
 
+### Project architecture
+
+The application follows a client-server architecture. The React frontend communicates with the Express REST API over HTTP. The backend validates requests, applies authentication and ownership checks, and uses Mongoose models to read and write data in MongoDB.
+
+```mermaid
+flowchart LR
+    subgraph Frontend["Frontend - React"]
+        Browser["Browser"]
+        HTML["index.html"]
+        Main["main.jsx"]
+        App["App.jsx and React Router"]
+        Auth["AuthContext"]
+        Login["Login page"]
+        Guard["ProtectedRoute"]
+        Dashboard["Dashboard page"]
+        Components["Dashboard components"]
+        API["API service - api.js"]
+
+        Browser --> HTML --> Main --> App
+        App --> Auth
+        App --> Login
+        App --> Guard --> Dashboard --> Components
+        Login --> Auth
+        Auth --> API
+        Components --> API
+    end
+
+    subgraph Backend["Backend - Node.js and Express"]
+        Server["server.js"]
+        Express["Express app"]
+        AuthRoutes["Auth routes"]
+        AuthController["Auth controller"]
+        TicketRoutes["Ticket routes"]
+        Middleware["JWT auth middleware"]
+        TicketController["Ticket controller"]
+        AuthUtils["Password and JWT utilities"]
+        UserModel["User model"]
+        TicketModel["Ticket model"]
+
+        Server --> Express
+        Express --> AuthRoutes --> AuthController
+        AuthController --> AuthUtils
+        AuthController --> UserModel
+        Express --> TicketRoutes --> Middleware --> TicketController
+        Middleware --> AuthUtils
+        Middleware --> UserModel
+        TicketController --> TicketModel
+    end
+
+    Database[("MongoDB")]
+    API -->|"HTTP requests and Bearer token"| Express
+    UserModel --> Database
+    TicketModel --> Database
+```
+
+### Main request flows
+
+**Login flow**
+
+1. The user enters an email address and password on the Login page.
+2. The frontend sends the credentials to `POST /api/auth/login`.
+3. The authentication controller finds the user and verifies the password hash.
+4. On success, the backend returns a JWT and basic user details.
+5. The frontend stores the authentication state and uses the JWT for protected API requests.
+
+**Ticket management flow**
+
+1. The protected Dashboard loads ticket data through the frontend API service.
+2. The API service sends requests to the Express ticket routes with the JWT in the Authorization header.
+3. Authentication middleware verifies the token and identifies the logged-in user.
+4. The ticket controller validates the request and restricts ticket operations to that user's records.
+5. The Mongoose Ticket model reads or updates the MongoDB database.
+6. The API response is returned to the frontend and the dashboard updates its view.
+
+### Architecture responsibilities
+
+| Layer | Main responsibility |
+|---|---|
+| React pages and components | Render the login page, dashboard, ticket list, forms, and details |
+| AuthContext and ProtectedRoute | Maintain login state and prevent unauthenticated dashboard access |
+| Frontend API service | Send REST requests and attach the JWT to protected requests |
+| Express routes | Map API endpoints to their controllers |
+| Authentication middleware | Verify JWTs and load the authenticated user |
+| Controllers | Validate input and coordinate application operations |
+| Mongoose models | Define User and Ticket data structures and interact with MongoDB |
+| MongoDB | Persist user and ticket records |
+
 ## 5. Requirements
 
 Install the following before running the project:
