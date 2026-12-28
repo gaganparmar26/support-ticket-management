@@ -561,11 +561,7 @@ npm audit --audit-level=high
 | Clean frontend and backend structure | `frontend/src/` and `backend/src/` |
 | `.env.example` and run instructions | `backend/.env.example`, `frontend/.env.example`, and this README |
 
-## 15. Screenshots
-
-Screenshots can be added under `docs/screenshots/` to show the login page, dashboard, ticket creation form, and ticket details view. Only add screenshots captured from the running application, and make sure they do not expose real customer information, passwords, tokens, or other secrets.
-
-## 16. Repository
+## 15. Repository
 
 Source code and project updates:
 
